@@ -15,6 +15,24 @@ const zh: Record<TranslationKey, string> = {
   'nav.mcp': 'MCP',
   'nav.gallery': '素材库',
 
+  // ── 访问网关(公网 token) ──────────────────────────────────
+  'auth.title': '访问受限',
+  'auth.subtitle': '输入访问令牌以继续',
+  'auth.tokenPlaceholder': '访问令牌',
+  'auth.unlock': '解锁',
+  'auth.verifying': '验证中…',
+  'auth.invalidToken': '令牌无效',
+  'auth.networkError': '网络错误,请重试',
+
+  // ── 会话分享 / 回放 ─────────────────────────────────────────
+  'share.copyLink': '复制分享链接',
+  'share.linkCopied': '分享链接已复制',
+  'share.replayTitle': '分享的会话',
+  'share.replayOf': '回放:{title}',
+  'share.generatedBy': '由 CodePilot 生成',
+  'share.sessionNotFound': '会话不存在',
+  'share.skipReplay': '跳过回放',
+
   // ── Chat list panel ─────────────────────────────────────────
   'chatList.justNow': '刚刚',
   'chatList.minutesAgo': '{n}分钟',
@@ -361,6 +379,8 @@ const zh: Record<TranslationKey, string> = {
   // ── File tree ───────────────────────────────────────────────
   'fileTree.filterFiles': '筛选文件...',
   'fileTree.refresh': '刷新',
+  'fileTree.uploadFiles': '上传文件',
+  'fileTree.downloadZip': '下载为 ZIP',
   'fileTree.noFiles': '未找到文件',
   'fileTree.selectFolder': '选择项目文件夹以查看文件',
 

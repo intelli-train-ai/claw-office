@@ -49,6 +49,9 @@ export function FileTreePanel({ variant = 'legacy' }: { variant?: 'legacy' | 'si
   const [creating, setCreating] = useState(false);
   const [treeReloadKey, setTreeReloadKey] = useState(0);
   const newItemInputRef = useRef<HTMLInputElement | null>(null);
+  // Drag-upload + project ZIP download (ported from the SafeClaw file panel).
+  const uploadInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   // Folder selection drives the "create inside this folder" default when
   // the user clicks the top-level New File / New Folder icons — if a
@@ -89,6 +92,30 @@ export function FileTreePanel({ variant = 'legacy' }: { variant?: 'legacy' | 'si
       window.dispatchEvent(new CustomEvent('attach-file-to-chat', { detail: { path } }));
     }
   }, []);
+
+  /** Upload picked files into the selected folder (or workspace root). The
+   *  route unzips any uploaded .zip inline. Cookie auth rides along with fetch. */
+  const handleUploadFiles = useCallback(async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0 || !workingDirectory) return;
+    const dir = selectedFolderPath ?? workingDirectory;
+    const form = new FormData();
+    form.append("dir", dir);
+    for (const f of Array.from(fileList)) form.append("files", f);
+    setUploading(true);
+    try {
+      const res = await fetch("/api/files/upload", { method: "POST", body: form });
+      if (res.ok) window.dispatchEvent(new Event("refresh-file-tree"));
+    } finally {
+      setUploading(false);
+      if (uploadInputRef.current) uploadInputRef.current.value = "";
+    }
+  }, [workingDirectory, selectedFolderPath]);
+
+  /** Download the current workspace as a .zip (native browser download). */
+  const handleDownloadZip = useCallback(() => {
+    if (!workingDirectory) return;
+    window.open(`/api/files/zip?path=${encodeURIComponent(workingDirectory)}`, "_blank");
+  }, [workingDirectory]);
 
   /**
    * Open the new-item input in the given mode, targeting a specific
@@ -275,6 +302,33 @@ export function FileTreePanel({ variant = 'legacy' }: { variant?: 'legacy' | 'si
             >
               <CodePilotIcon name="refresh" size="md" aria-hidden />
             </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => uploadInputRef.current?.click()}
+              disabled={!workingDirectory || uploading}
+              title={t("fileTree.uploadFiles")}
+              aria-label={t("fileTree.uploadFiles")}
+            >
+              <CodePilotIcon name="upload" size="md" aria-hidden />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={handleDownloadZip}
+              disabled={!workingDirectory}
+              title={t("fileTree.downloadZip")}
+              aria-label={t("fileTree.downloadZip")}
+            >
+              <CodePilotIcon name="download" size="md" aria-hidden />
+            </Button>
+            <input
+              ref={uploadInputRef}
+              type="file"
+              multiple
+              className="hidden"
+              onChange={(e) => void handleUploadFiles(e.target.files)}
+            />
           </div>
 
           {/* Inline new-item input. Mode controls placeholder + what API

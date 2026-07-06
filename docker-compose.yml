@@ -1,0 +1,42 @@
+services:
+  codepilot:
+    build:
+      # Build from the local working tree by default. To build from a remote git
+      # repo instead, replace `context: .` with a git URL, e.g.
+      #   context: https://github.com/<owner>/<repo>.git#${GIT_REF:-main}
+      context: .
+      args:
+        # Pin to a concrete version so this layer caches across builds.
+        # `latest` defeats BuildKit cache because npm resolves it on every build.
+        - CLAUDE_CODE_VERSION=${CLAUDE_CODE_VERSION:-2.1.121}
+        # npm registry mirror — defaults to npmmirror (China) for faster installs.
+        # Override with NPM_REGISTRY=https://registry.npmjs.org for upstream.
+        - NPM_REGISTRY=${NPM_REGISTRY:-https://registry.npmmirror.com}
+    ports:
+      - "${PORT:-3811}:${PORT:-3811}"
+    volumes:
+      - codepilot-data:/data
+      - ${WORKSPACE_PATH:-./workspaces}:/workspaces
+    environment:
+      - NODE_ENV=production
+      - PORT=${PORT:-3811}
+      - CLAUDE_GUI_DATA_DIR=/data
+      - CODEPILOT_WORKSPACE=/workspaces
+      # Set a non-empty token to gate public network access (see TokenGate).
+      - CODEPILOT_ACCESS_TOKEN=${CODEPILOT_ACCESS_TOKEN:-}
+      # Uncomment and set your API keys as needed:
+      # - ANTHROPIC_API_KEY=sk-ant-...
+      # - OPENAI_API_KEY=sk-...
+      #
+      # ── Pre-seed vendor providers on first start ──
+      # Each entry can reference a built-in preset key (see src/lib/provider-catalog.ts)
+      # and just supply the api_key. Matched idempotently by `name`. Set
+      # SEED_PROVIDERS_OVERWRITE=1 to refresh existing entries on every restart.
+      # - SEED_PROVIDERS_JSON=[{"preset":"glm-cn","name":"GLM (CN)","api_key":"...","set_active":true}]
+      # Or use a mounted file (recommended for multi-line / many providers):
+      # - SEED_PROVIDERS_FILE=/data/providers.json
+      # - SEED_PROVIDERS_OVERWRITE=0
+    restart: unless-stopped
+
+volumes:
+  codepilot-data:

@@ -697,6 +697,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const batchImageGenValue = useBatchImageGenState();
 
+  // Share/replay routes render without app chrome (no nav rail, no panels) so a
+  // public /share/<id> link shows only the shared conversation, not the owner's
+  // sidebar/projects. We still mount the same context providers (the share page
+  // reuses MessageItem, which calls usePanel()), just without the shell JSX.
+  if (pathname.startsWith("/share/")) {
+    return (
+      <UpdateContext.Provider value={updateContextValue}>
+        <PanelContext.Provider value={panelContextValue}>
+          <WorkspaceSidebarProvider workingDirectory={workingDirectory} sessionId={sessionId}>
+            <SplitContext.Provider value={splitContextValue}>
+              <BatchImageGenContext.Provider value={batchImageGenValue}>
+                <TooltipProvider delayDuration={300}>
+                  <div className="h-screen overflow-hidden">{children}</div>
+                  <Toaster />
+                </TooltipProvider>
+              </BatchImageGenContext.Provider>
+            </SplitContext.Provider>
+          </WorkspaceSidebarProvider>
+        </PanelContext.Provider>
+      </UpdateContext.Provider>
+    );
+  }
+
   return (
     <UpdateContext.Provider value={updateContextValue}>
       <SentryInit />

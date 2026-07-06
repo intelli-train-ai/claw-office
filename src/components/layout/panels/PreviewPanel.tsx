@@ -50,6 +50,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { buildPresentationRefreshUrl } from "@/lib/markdown/presentation-refresh";
 import { dispatchAddToChat } from "@/lib/add-to-chat-event";
 import { injectInlineHtmlCsp } from "@/lib/inline-html-csp";
+import { OfficePdfView, isOfficeOrPdf } from "@/components/layout/panels/OfficePdfView";
 // MarkdownOutlineRail removed from the UI per Codex UX feedback —
 // outline rail ate too much sidebar width and its partial background
 // looked broken. The post-render heading + callout helpers stay
@@ -425,7 +426,9 @@ export function PreviewPanel(_: { variant?: 'sidebar' } = {}) {
   const prevFilePathRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!filePath || isMediaPreview(filePath)) {
+    // Office/PDF are binary — OfficePdfView renders them directly, so skip the
+    // text preview fetch (which would 400 with binary_not_previewable).
+    if (!filePath || isMediaPreview(filePath) || isOfficeOrPdf(filePath)) {
       setLoading(false);
       return;
     }
@@ -1264,6 +1267,8 @@ export function PreviewPanel(_: { variant?: 'sidebar' } = {}) {
           <InlineMarkdownView markdown={previewSource.markdown} />
         ) : isMedia ? (
           <MediaView filePath={filePath} fileServeUrl={fileServeUrl} />
+        ) : isOfficeOrPdf(filePath) ? (
+          <OfficePdfView filePath={filePath} baseDir={sourceBaseDir} />
         ) : loading ? (
           <div className="flex items-center justify-center py-12">
             <SpinnerGap size={20} className="animate-spin text-muted-foreground" />

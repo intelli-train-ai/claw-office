@@ -68,6 +68,7 @@ export {
   Plug,
   Plus,
   Question,
+  ShareNetwork,
   SidebarSimple,
   SlidersHorizontal,
   SortDescending,

@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+// Vendored Geist fonts (npm `geist` package) instead of next/font/google so the
+// production/Docker build never depends on reaching Google Fonts at build time
+// (offline / mirror / air-gapped builds). Exposes the same --font-geist-sans /
+// --font-geist-mono CSS variables globals.css already references.
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { ThemeFamilyProvider } from "@/components/layout/ThemeFamilyProvider";
 import { I18nProvider } from "@/components/layout/I18nProvider";
 import { IconProvider } from "@/components/layout/IconProvider";
 import { AppShell } from "@/components/layout/AppShell";
+import { TokenGate } from "@/components/auth/TokenGate";
 import { getAllThemeFamilies, getThemeFamilyMetas } from "@/lib/theme/loader";
 import { renderThemeFamilyCSS } from "@/lib/theme/render-css";
 import { getSetting } from "@/lib/db";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "CodePilot",
@@ -78,13 +74,15 @@ export default function RootLayout({
         <style id="theme-family-vars" dangerouslySetInnerHTML={{ __html: themeFamilyCSS }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${GeistSans.variable} ${GeistMono.variable} antialiased`}
       >
         <ThemeProvider>
           <ThemeFamilyProvider families={familiesMeta}>
             <I18nProvider>
               <IconProvider>
-                <AppShell>{children}</AppShell>
+                <TokenGate>
+                  <AppShell>{children}</AppShell>
+                </TokenGate>
               </IconProvider>
             </I18nProvider>
           </ThemeFamilyProvider>

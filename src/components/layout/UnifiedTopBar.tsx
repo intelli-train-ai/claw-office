@@ -29,6 +29,7 @@ import { useSplit } from "@/hooks/useSplit";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useClientPlatform } from '@/hooks/useClientPlatform';
 import { copyWithToast } from "@/lib/clipboard";
+import { ShareButton } from "@/components/chat/ShareButton";
 import type { TranslationKey } from "@/i18n";
 
 export function UnifiedTopBar() {
@@ -329,6 +330,8 @@ export function UnifiedTopBar() {
           className="flex items-center gap-1"
           style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}
         >
+          {/* Copy a public read-only replay link (/share/<id>) for this session. */}
+          {sessionId && <ShareButton sessionId={sessionId} />}
           {/* Branch label — informational only (no longer a toggle since
               Git lives inside the Workspace Sidebar). Click jumps to the
               Git Tab; the assistant-buddy avatar is gone with the same

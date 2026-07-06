@@ -1,0 +1,8 @@
+[
+  {
+    "preset": "glm-cn",
+    "name": "GLM (CN)",
+    "api_key": "REPLACE-ME",
+    "set_active": true
+  }
+]
