@@ -15,11 +15,17 @@ export const I18nContext = createContext<I18nContextValue>({
   t: (key) => key,
 });
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>('en');
+export function I18nProvider({ children, initialLocale }: { children: ReactNode; initialLocale?: Locale }) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale ?? 'en');
 
   // Load persisted locale on mount; auto-detect system language if never set
   useEffect(() => {
+    // If the server already resolved a locale from the DB (SSR-injected via
+    // layout.tsx), trust it — don't override with browser detection or a read
+    // of /api/settings/app, which is gated behind the access-token middleware
+    // and would 401 before unlock, wrongly falling back to the browser language.
+    if (initialLocale === 'en' || initialLocale === 'zh') return;
+
     async function loadLocale() {
       try {
         const res = await fetch('/api/settings/app');
@@ -52,7 +58,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       }
     }
     loadLocale();
-  }, []);
+  }, [initialLocale]);
 
   const setLocale = useCallback((newLocale: Locale) => {
     setLocaleState(newLocale);

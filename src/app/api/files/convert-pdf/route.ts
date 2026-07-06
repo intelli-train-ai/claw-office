@@ -34,9 +34,9 @@ export async function GET(request: NextRequest) {
 
   const resolved = path.resolve(filePath);
   const homeDir = os.homedir();
-  const workspaceDir = process.env.SAFECLAW_WORKSPACE;
+  const workspaceDir = process.env.CODEPILOT_WORKSPACE;
 
-  // Trust the session's working directory first; fall back to SAFECLAW_WORKSPACE
+  // Trust the session's working directory first; fall back to CODEPILOT_WORKSPACE
   // (Docker mount root) and finally to the user's home directory.
   const allowedBases = [
     baseDir ? path.resolve(baseDir) : null,

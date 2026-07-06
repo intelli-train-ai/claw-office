@@ -37,12 +37,18 @@ export default function RootLayout({
   // SQLite cannot handle parallel writes from separate processes ("database is locked").
   let dbThemeMode: string | undefined;
   let dbThemeFamily: string | undefined;
+  let dbLocale: string | undefined;
   try {
     dbThemeMode = getSetting('theme_mode') || undefined;
     dbThemeFamily = getSetting('theme_family') || undefined;
+    // SSR-resolve the locale so I18nProvider starts in the right language before
+    // any client fetch — needed because /api/settings/app is gated behind the
+    // access-token middleware and would 401 before unlock (web/Docker deploys).
+    dbLocale = getSetting('locale') || undefined;
   } catch {
     // Build-time or DB unavailable — fall back to localStorage-only theme
   }
+  const initialLocale = dbLocale === 'zh' || dbLocale === 'en' ? dbLocale : undefined;
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -78,7 +84,7 @@ export default function RootLayout({
       >
         <ThemeProvider>
           <ThemeFamilyProvider families={familiesMeta}>
-            <I18nProvider>
+            <I18nProvider initialLocale={initialLocale}>
               <IconProvider>
                 <TokenGate>
                   <AppShell>{children}</AppShell>

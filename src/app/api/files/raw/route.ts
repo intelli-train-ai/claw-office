@@ -100,7 +100,8 @@ export async function GET(request: NextRequest) {
   }
 
   const resolved = path.resolve(filePath);
-  const homeDir = os.homedir();
+  // Docker: files live under the CODEPILOT_WORKSPACE mount, not the container homedir.
+  const homeDir = process.env.CODEPILOT_WORKSPACE || os.homedir();
 
   // Only allow reading files within the user's home directory
   if (!isPathSafe(homeDir, resolved)) {

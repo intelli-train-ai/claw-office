@@ -17,7 +17,8 @@ export async function GET(request: NextRequest) {
   }
 
   const resolvedDir = path.resolve(dir);
-  const homeDir = os.homedir();
+  // Docker: scope directory listing to the CODEPILOT_WORKSPACE mount when set.
+  const homeDir = process.env.CODEPILOT_WORKSPACE || os.homedir();
 
   // Use baseDir (the session's working directory) as the trust boundary.
   // baseDir is the project root the user explicitly chose — it may be on

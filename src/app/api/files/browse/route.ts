@@ -22,7 +22,9 @@ async function getWindowsDrives(): Promise<string[]> {
 // List only directories for folder browsing (no safety restriction since user is choosing where to work)
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
-  const dir = searchParams.get('dir') || os.homedir();
+  // CODEPILOT_WORKSPACE (Docker mount) becomes the default browse root — this is
+  // where the FolderPicker / New Project flow starts. Unset on desktop → homedir.
+  const dir = searchParams.get('dir') || process.env.CODEPILOT_WORKSPACE || os.homedir();
 
   const resolvedDir = path.resolve(dir);
 

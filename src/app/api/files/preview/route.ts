@@ -21,7 +21,9 @@ export async function GET(request: NextRequest) {
   }
 
   const resolvedPath = path.resolve(filePath);
-  const homeDir = os.homedir();
+  // In Docker the served files live under the CODEPILOT_WORKSPACE mount, not the
+  // container homedir — scope path-safety there when no explicit baseDir is given.
+  const homeDir = process.env.CODEPILOT_WORKSPACE || os.homedir();
 
   // Validate that the file is within the session's working directory.
   // baseDir may be on a different drive than homeDir on Windows.

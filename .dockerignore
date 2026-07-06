@@ -39,6 +39,12 @@ img_tmp
 .codepilot-uploads
 data
 
+# Local secrets / scratch — never bake into the image. Providers are seeded at
+# runtime via SEED_PROVIDERS_JSON / SEED_PROVIDERS_FILE, not from this file.
+providers.json
+tmp.txt
+.gstack-audit
+
 # Workspaces (developer scratch dirs, not part of the server)
 workspaces
 

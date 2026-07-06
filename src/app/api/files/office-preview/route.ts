@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
 
   const resolved = path.resolve(filePath);
   const homeDir = os.homedir();
-  const workspaceDir = process.env.SAFECLAW_WORKSPACE;
+  const workspaceDir = process.env.CODEPILOT_WORKSPACE;
   const allowedBases = [
     baseDir ? path.resolve(baseDir) : null,
     workspaceDir ? path.resolve(workspaceDir) : null,
